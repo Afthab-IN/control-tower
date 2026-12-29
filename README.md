@@ -2,7 +2,7 @@
 
 A compliance command center that maps one control library to SOC 2, HIPAA, ISO 27001 and NIST CSF, and computes readiness from real evidence instead of checkboxes.
 
-**Live demo:** https://control-tower.vercel.app
+**Live demo:** https://afthab-control-tower.vercel.app
 
 ![Compliance overview with live readiness scores for four frameworks](docs/screenshots/overview.png)
 
