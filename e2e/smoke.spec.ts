@@ -213,6 +213,12 @@ test('375px touch navigation and core workspaces fit the viewport', async ({ bro
   });
   const page = await ctx.newPage();
   await ready(page);
+  await expect(page.locator('.sg-tile-detail').first()).toBeVisible();
+  const mobileControl = page.locator('.sg-inventory-tiles button').first();
+  expect((await mobileControl.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await mobileControl.tap();
+  await expect(page.locator('.sg-inspector')).toBeVisible();
+  await page.getByRole('button', { name: 'Close inspector' }).tap();
   await expect(page.getByLabel('As of')).toBeVisible();
   await page.getByLabel('As of').selectOption('30');
   await expect(page.getByLabel('As of')).toHaveValue('30');

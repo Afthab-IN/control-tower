@@ -305,6 +305,73 @@ export function Signal() {
               </button>
             </div>
           </div>
+          <div className="sg-timeline">
+            <div className="sg-timeline-info">
+              <span>Forecast horizon</span>
+              <strong>
+                {horizon}
+                <small> days</small>
+              </strong>
+            </div>
+            <button
+              className="sg-play"
+              aria-label={playing ? 'Pause forecast' : 'Play forecast'}
+              onClick={() => {
+                if (playing) setPlaying(false);
+                else {
+                  if (horizon >= 90) setHorizon(0);
+                  setPlaying(true);
+                }
+              }}
+            >
+              <Icon name={playing ? 'pause' : 'play'} width="20" height="20" />
+            </button>
+            <div className="sg-scrubber">
+              <svg
+                viewBox="0 0 450 34"
+                preserveAspectRatio="none"
+                aria-label="Total projected gaps over 90 days"
+              >
+                <path
+                  d={`M0 34 L${scenarios.map((s) => s.day * 5 + ',' + chartY(s.gaps)).join(' L')} L450 34Z`}
+                  fill="#f2bc7122"
+                />
+                <polyline
+                  points={scenarios.map((s) => s.day * 5 + ',' + chartY(s.gaps)).join(' ')}
+                  stroke="#efbf80"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
+                  fill="none"
+                />
+                <line
+                  x1={horizon * 5}
+                  x2={horizon * 5}
+                  y1="0"
+                  y2="34"
+                  stroke="#e7eff7"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <circle cx={horizon * 5} cy={chartY(futureGaps.length)} r="3" fill="#fef1d8" />
+              </svg>
+              <input
+                type="range"
+                aria-label="Forecast horizon in days"
+                min={0}
+                max={90}
+                value={horizon}
+                style={{ '--progress': (horizon / 90) * 100 + '%' } as React.CSSProperties}
+                onChange={(e) => setDay(Number(e.target.value))}
+              />
+              <div className="sg-ticks">
+                {[0, 30, 60, 90].map((d) => (
+                  <button aria-pressed={d === horizon} onClick={() => setDay(d)} key={d}>
+                    {d === 0 ? 'Today' : `+${d}d`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
           <div className="sg-filterbar">
             <label className="sg-find">
               <Icon name="search" width="16" height="16" />
@@ -349,14 +416,14 @@ export function Signal() {
             <>
               <div className="sg-diagram-head">
                 <div>
-                  <span className="sg-date-label">ASSESSMENT</span>
+                  <span className="sg-date-label">Assessment</span>
                   <strong>{formatShort(today)}</strong>
                 </div>
                 <div className="sg-diagram-middle">
                   <span /> <span>{horizon === 0 ? 'Same date' : `+${horizon} days`}</span> <span />
                 </div>
                 <div>
-                  <span className="sg-date-label">FORECAST</span>
+                  <span className="sg-date-label">Forecast</span>
                   <strong>{formatShort(futureDate)}</strong>
                 </div>
               </div>
@@ -429,9 +496,15 @@ export function Signal() {
                               onFocus={() => setHover(c.id)}
                               onBlur={() => setHover(null)}
                             >
-                              <span style={{ background: STATE_COLORS[before] }} />
-                              <span style={{ background: STATE_COLORS[after] }} />
-                              <small>{c.id.split('-').at(-1)}</small>
+                              <span className="sg-tile-half" style={{ background: STATE_COLORS[before] }} />
+                              <span className="sg-tile-half" style={{ background: STATE_COLORS[after] }} />
+                              <small className="sg-tile-id">{c.id.split('-').at(-1)}</small>
+                              <span className="sg-tile-detail">
+                                <strong>{c.title}</strong>
+                                <span>
+                                  {c.id} · {SHORT_STATUS[before]} to {SHORT_STATUS[after]}
+                                </span>
+                              </span>
                             </button>
                           );
                         })}
@@ -470,80 +543,13 @@ export function Signal() {
                   <span className="sg-line-key" />{' '}
                   {mode === 'trajectory'
                     ? 'Select a strand to inspect. Use arrow keys to move between strands.'
-                    : 'Each tile is one control: assessment on left, forecast on right.'}
+                    : 'Select a control to compare its assessment and forecast.'}
                 </span>
                 <span>
                   {drift.length} deteriorate by {formatShort(futureDate)}
                 </span>
               </>
             )}
-          </div>
-          <div className="sg-timeline">
-            <div className="sg-timeline-info">
-              <span>Forecast horizon</span>
-              <strong>
-                {horizon}
-                <small> days</small>
-              </strong>
-            </div>
-            <button
-              className="sg-play"
-              aria-label={playing ? 'Pause forecast' : 'Play forecast'}
-              onClick={() => {
-                if (playing) setPlaying(false);
-                else {
-                  if (horizon >= 90) setHorizon(0);
-                  setPlaying(true);
-                }
-              }}
-            >
-              <Icon name={playing ? 'pause' : 'play'} width="20" height="20" />
-            </button>
-            <div className="sg-scrubber">
-              <svg
-                viewBox="0 0 450 34"
-                preserveAspectRatio="none"
-                aria-label="Total projected gaps over 90 days"
-              >
-                <path
-                  d={`M0 34 L${scenarios.map((s) => s.day * 5 + ',' + chartY(s.gaps)).join(' L')} L450 34Z`}
-                  fill="#f2bc7122"
-                />
-                <polyline
-                  points={scenarios.map((s) => s.day * 5 + ',' + chartY(s.gaps)).join(' ')}
-                  stroke="#efbf80"
-                  strokeWidth="1.6"
-                  vectorEffect="non-scaling-stroke"
-                  fill="none"
-                />
-                <line
-                  x1={horizon * 5}
-                  x2={horizon * 5}
-                  y1="0"
-                  y2="34"
-                  stroke="#e7eff7"
-                  strokeWidth="1"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <circle cx={horizon * 5} cy={chartY(futureGaps.length)} r="3" fill="#fef1d8" />
-              </svg>
-              <input
-                type="range"
-                aria-label="Forecast horizon in days"
-                min={0}
-                max={90}
-                value={horizon}
-                style={{ '--progress': (horizon / 90) * 100 + '%' } as React.CSSProperties}
-                onChange={(e) => setDay(Number(e.target.value))}
-              />
-              <div className="sg-ticks">
-                {[0, 30, 60, 90].map((d) => (
-                  <button aria-pressed={d === horizon} onClick={() => setDay(d)} key={d}>
-                    {d === 0 ? 'Today' : `+${d}d`}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 
