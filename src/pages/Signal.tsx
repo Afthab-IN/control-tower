@@ -25,9 +25,9 @@ const STATUS_RANK: Record<ControlStatus, number> = {
 };
 const COLORS: Record<ControlStatus, string> = {
   implemented: '#237c70',
-  partial: '#b77929',
-  not_implemented: '#d4553f',
-  not_applicable: '#8792a2',
+  partial: '#865617',
+  not_implemented: '#a43e21',
+  not_applicable: '#586675',
 };
 const glyph = (s: ControlStatus) =>
   s === 'implemented' ? '✓' : s === 'partial' ? '·' : s === 'not_implemented' ? '!' : '–';
@@ -469,7 +469,7 @@ export function Signal() {
                 <span className="sg-focus-help">
                   <span className="sg-line-key" />{' '}
                   {mode === 'trajectory'
-                    ? 'Each strand represents one control. Select it to inspect.'
+                    ? 'Select a strand to inspect. Use arrow keys to move between strands.'
                     : 'Each tile is one control: assessment on left, forecast on right.'}
                 </span>
                 <span>

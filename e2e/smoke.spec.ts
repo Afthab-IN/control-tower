@@ -182,6 +182,13 @@ test('control forecast supports keyboard filtering, inspection, and a zero-day s
   await slider.focus();
   await page.keyboard.press('Home');
   await expect(slider).toHaveValue('0');
+  const firstStrand = page.locator('.sg-hit[tabindex="0"]');
+  await expect(firstStrand).toHaveCount(1);
+  const firstLabel = await firstStrand.getAttribute('aria-label');
+  await firstStrand.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.sg-hit[tabindex="0"]')).not.toHaveAttribute('aria-label', firstLabel!);
+  await expect(page.locator('.sg-hit[tabindex="0"]')).toBeFocused();
   await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await page.getByRole('textbox', { name: 'Find a control' }).fill('CL-AC-03');
   const control = page.locator('.sg-inventory-tiles button');

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Control, ControlStatus } from '../domain/types';
 import type { ControlEvaluation } from '../domain/status';
 import { STATUS_LABEL } from '../domain/status';
@@ -7,7 +7,7 @@ export const STATE_COLORS: Record<ControlStatus, string> = {
   implemented: '#84d7c6',
   partial: '#f5bd72',
   not_implemented: '#fa806a',
-  not_applicable: '#78869a',
+  not_applicable: '#9aa9bb',
 };
 export const SHORT_STATUS: Record<ControlStatus, string> = {
   implemented: 'Implemented',
@@ -81,6 +81,9 @@ export function Trajectory({
   const active = entries.find((e) => e.c.id === (hover ?? selected));
   const path = (e: Entry) => `M ${X1} ${e.y1} C ${X1 + 285} ${e.y1}, ${X2 - 285} ${e.y2}, ${X2} ${e.y2}`;
   const matches = entries.filter((e) => ids.has(e.c.id));
+  const [keyboardId, setKeyboardId] = useState<string | null>(null);
+  const strandRefs = useRef(new Map<string, SVGPathElement>());
+  const focusId = matches.some((e) => e.c.id === keyboardId) ? keyboardId : matches[0]?.c.id;
   const visible = entries.filter((e) => e !== active);
   return (
     <svg
@@ -161,18 +164,37 @@ export function Trajectory({
           stroke="transparent"
           strokeWidth="3.1"
           role="button"
-          tabIndex={0}
+          tabIndex={e.c.id === focusId ? 0 : -1}
+          ref={(node) => {
+            if (node) strandRefs.current.set(e.c.id, node);
+            else strandRefs.current.delete(e.c.id);
+          }}
           aria-pressed={e.c.id === selected}
           aria-label={`${e.c.title}: ${STATUS_LABEL[e.from]} to ${STATUS_LABEL[e.to]}`}
           onMouseEnter={() => onHover(e.c.id)}
           onMouseLeave={() => onHover(null)}
-          onFocus={() => onHover(e.c.id)}
+          onFocus={() => {
+            setKeyboardId(e.c.id);
+            onHover(e.c.id);
+          }}
           onBlur={() => onHover(null)}
           onClick={() => onSelect(e.c.id)}
           onKeyDown={(ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
               onSelect(e.c.id);
+            } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) {
+              ev.preventDefault();
+              const index = matches.findIndex((v) => v.c.id === e.c.id);
+              const direction = ['ArrowUp', 'ArrowLeft'].includes(ev.key) ? -1 : 1;
+              const destination =
+                ev.key === 'Home'
+                  ? 0
+                  : ev.key === 'End'
+                    ? matches.length - 1
+                    : (index + direction + matches.length) % matches.length;
+              const target = matches[destination];
+              if (target) strandRefs.current.get(target.c.id)?.focus();
             }
           }}
         />

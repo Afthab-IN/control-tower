@@ -5,10 +5,10 @@
   --paper-3: #e5e6e1;
   --ink: #171f2b;
   --ink-2: #495361;
-  --ink-3: #687483;
+  --ink-3: #586675;
   --rule: #e0e2df;
   --rule-2: #c6cdce;
-  --accent: #d26543;
+  --accent: #a43e21;
   --accent-wash: #faeee6;
   --blue: #305b92;
   --focus: #305b92;
@@ -106,10 +106,10 @@ body {
   border-radius: 4px;
   background: #fbfbfa;
   padding: 2px 5px;
-  color: #75808a;
+  color: #53636d;
 }
 .signal-shell .bar .label {
-  color: #6c7881;
+  color: #53636d;
   font: 10px var(--sans);
   font-weight: 550;
 }
@@ -205,7 +205,7 @@ body {
 .signal-shell .meridian-tabs a .nav-gap {
   margin-left: auto;
   background: #f0e7dd;
-  color: #a25e34;
+  color: #82431e;
   border-radius: 4px;
   padding: 2px 4px;
   font-size: 9px;
@@ -292,7 +292,7 @@ body {
   box-shadow: 0 0 0 3px #e4ece6;
 }
 .sg-slash {
-  color: #aab3b3;
+  color: #586675;
 }
 .sg-heading h1 {
   font-family: var(--sans);
@@ -312,7 +312,7 @@ body {
   font-weight: 450;
 }
 .sg-heading p span {
-  color: #b0b7b9;
+  color: #586675;
   padding: 0 3px;
 }
 .sg-head-summary {
@@ -365,7 +365,7 @@ body {
 .sg-head-number strong small {
   font-size: 12px;
   letter-spacing: 0;
-  color: #a65e38;
+  color: #82431e;
   background: #f5e8dd;
   padding: 4px 6px;
   border-radius: 4px;
@@ -949,7 +949,7 @@ body {
   margin-bottom: 4px;
 }
 .sg-queue-code span {
-  color: #b8c5c3;
+  color: #586675;
 }
 .sg-queue-item strong {
   font-weight: 600;
@@ -2635,4 +2635,36 @@ body {
     flex-wrap: wrap;
     max-width: 100%;
   }
+}
+
+/* The risk matrix uses darker text against progressively stronger surfaces. */
+.signal-shell .heat-cell {
+  color: #384b55;
+}
+.signal-shell .heat-cell.low {
+  background: #e8f0eb;
+}
+.signal-shell .heat-cell.moderate {
+  background: #eae9db;
+}
+.signal-shell .heat-cell.high {
+  background: #efddc5;
+}
+.signal-shell .heat-cell.critical {
+  background: #f4d9d0;
+  color: #86341d;
+}
+.signal-shell .heat-cell.critical .count {
+  color: #86341d;
+}
+.signal-shell .heat-cell.empty-cell .count {
+  color: #56656d;
+  font-size: 15px;
+}
+.signal-shell .md-status-mark.partial {
+  color: #865617;
+  border-color: #865617;
+}
+.signal-shell .main .req-table a:focus-visible {
+  outline-color: #305b92;
 }
