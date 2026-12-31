@@ -11,7 +11,7 @@ async function actAs(page: Page, label: string) {
 
 test('overview shows computed readiness for all four frameworks', async ({ page }) => {
   await ready(page);
-  await expect(page.getByRole('heading', { name: 'Compliance overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Control outlook.' })).toBeVisible();
   for (const fw of ['soc2', 'hipaa', 'iso27001', 'csf']) {
     await expect(page.getByTestId(`score-${fw}`)).toContainText('%');
   }
@@ -126,7 +126,12 @@ test('auditor report verifies the log and exports the control matrix', async ({ 
 });
 
 test('mobile layout opens navigation from the menu button', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const ctx = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
   const page = await ctx.newPage();
   await ready(page);
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -149,7 +154,10 @@ test('runs under the production Content-Security-Policy without violations or co
   expect(res?.headers()['content-security-policy']).toContain("script-src 'self'");
   await expect(page.getByTestId('score-soc2')).toBeVisible();
   for (const path of [
+    '/operational-overview',
+    '/controls',
     '/controls/CL-AC-03',
+    '/frameworks',
     '/frameworks/iso27001',
     '/crosswalk',
     '/evidence',
@@ -164,4 +172,92 @@ test('runs under the production Content-Security-Policy without violations or co
     await expect(page.locator('main h1').first()).toBeVisible();
   }
   expect(problems).toEqual([]);
+});
+
+test('control forecast supports keyboard filtering, inspection, and a zero-day scenario', async ({
+  page,
+}) => {
+  await ready(page);
+  const slider = page.getByRole('slider', { name: 'Forecast horizon in days' });
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveValue('0');
+  const firstStrand = page.locator('.sg-hit[tabindex="0"]');
+  await expect(firstStrand).toHaveCount(1);
+  const firstLabel = await firstStrand.getAttribute('aria-label');
+  await firstStrand.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.sg-hit[tabindex="0"]')).not.toHaveAttribute('aria-label', firstLabel!);
+  await expect(page.locator('.sg-hit[tabindex="0"]')).toBeFocused();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Find a control' }).fill('CL-AC-03');
+  const control = page.locator('.sg-inventory-tiles button');
+  await expect(control).toHaveCount(1);
+  await control.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Quarterly user access reviews' })).toBeVisible();
+  await expect(page.locator('.sg-inspector')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(control).toBeFocused();
+  await slider.focus();
+  await page.keyboard.press('End');
+  await expect(slider).toHaveValue('90');
+});
+
+test('375px touch navigation and core workspaces fit the viewport', async ({ browser }) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+  const page = await ctx.newPage();
+  await ready(page);
+  await expect(page.locator('.sg-tile-detail').first()).toBeVisible();
+  const mobileControl = page.locator('.sg-inventory-tiles button').first();
+  expect((await mobileControl.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await mobileControl.tap();
+  await expect(page.locator('.sg-inspector')).toBeVisible();
+  await page.getByRole('button', { name: 'Close inspector' }).tap();
+  await expect(page.getByLabel('As of')).toBeVisible();
+  await page.getByLabel('As of').selectOption('30');
+  await expect(page.getByLabel('As of')).toHaveValue('30');
+  await page.getByLabel('As of').selectOption('0');
+  await page.getByRole('button', { name: 'Menu' }).tap();
+  const link = page.getByRole('link', { name: 'Risk register' });
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await link.tap();
+  await expect(page.getByRole('heading', { name: 'Risk register' })).toBeVisible();
+  for (const path of [
+    '/',
+    '/controls',
+    '/frameworks',
+    '/frameworks/hipaa',
+    '/frameworks/iso27001',
+    '/crosswalk',
+    '/evidence',
+    '/risks',
+    '/calendar',
+    '/audit',
+    '/log',
+    '/report',
+    '/about',
+  ]) {
+    await ready(page, path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= 375 && innerWidth === 375),
+      path,
+    ).toBe(true);
+  }
+  await ctx.close();
+});
+
+test('auditor report remains printable', async ({ page }) => {
+  await ready(page, '/report');
+  await expect(page.getByTestId('report-integrity')).toContainText('hash chain verified');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('header.bar')).toBeHidden();
+  const pdf = await page.pdf({ format: 'A4' });
+  expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+  expect(pdf.length).toBeGreaterThan(10000);
 });

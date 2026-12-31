@@ -190,7 +190,7 @@ export default function Risks() {
           <Empty title="No risks sit in this cell." />
         ) : (
           <div className="table-wrap">
-            <table className="ledger" data-testid="risk-table">
+            <table className="ledger responsive-records" data-testid="risk-table">
               <thead>
                 <tr>
                   <th scope="col">Risk</th>
@@ -229,20 +229,25 @@ export default function Risks() {
                           {flags.drift ? <span className="accent"> · drift from target</span> : null}
                         </div>
                       </td>
-                      <td className="hide-sm">
+                      <td className="hide-sm" data-label="Owner">
                         <Person id={r.ownerId} />
                       </td>
-                      <td>
+                      <td data-label="Inherent">
                         <RatingCell r={r.inherent} />
                       </td>
-                      <td className="hide-sm">
+                      <td className="hide-sm" data-label="Target">
                         <RatingCell r={r.residual} />
                       </td>
-                      <td>
+                      <td data-label="Current">
                         <RatingCell r={currentResidual(r, evals)} />
                       </td>
-                      <td className="hide-sm">{T_LABEL[r.treatment]}</td>
-                      <td className={`mono nowrap hide-sm${flags.reviewOverdue ? ' accent' : ''}`}>
+                      <td className="hide-sm" data-label="Treatment">
+                        {T_LABEL[r.treatment]}
+                      </td>
+                      <td
+                        data-label="Review"
+                        className={`mono nowrap hide-sm${flags.reviewOverdue ? ' accent' : ''}`}
+                      >
                         {r.reviewAt}
                         {flags.reviewOverdue ? <div className="sub accent">overdue</div> : null}
                       </td>

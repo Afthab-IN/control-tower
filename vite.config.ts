@@ -21,6 +21,7 @@ export default defineConfig({
   preview: { port: 5401, strictPort: true, headers: securityHeaders },
   build: {
     target: 'es2022',
+    assetsInlineLimit: 0,
     sourcemap: false,
     rollupOptions: {
       output: {

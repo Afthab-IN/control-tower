@@ -138,7 +138,7 @@ export default function Frameworks() {
         }
       >
         <div className="table-wrap">
-          <table className="ledger" data-testid="req-table">
+          <table className="ledger responsive-records requirement-records" data-testid="req-table">
             <thead>
               <tr>
                 <th scope="col">Citation</th>
@@ -163,10 +163,10 @@ export default function Frameworks() {
                     .filter((r) => r.requirement.group === g)
                     .map((r) => (
                       <tr key={r.requirement.id}>
-                        <td className="nowrap">
+                        <td className="nowrap" data-label="Citation">
                           <Cite framework={fw} id={r.requirement.id} />
                         </td>
-                        <td>
+                        <td data-label="Requirement">
                           {r.requirement.title}
                           {r.requirement.standard ? (
                             <div className="sub">{r.requirement.standard}</div>
@@ -178,10 +178,10 @@ export default function Frameworks() {
                             </div>
                           ) : null}
                         </td>
-                        <td className="nowrap">
+                        <td className="nowrap" data-label="State">
                           <ReqMark state={r.state} />
                         </td>
-                        <td>
+                        <td data-label="Satisfied by">
                           <div style={{ display: 'grid', gap: 3 }}>
                             {r.controlIds.map((cid) => {
                               const c = byId.get(cid);
@@ -233,7 +233,7 @@ export default function Frameworks() {
           supported / 10) / effort (1 refresh, 2 test work, 3 build).
         </p>
         <div className="table-wrap">
-          <table className="ledger" data-testid="gap-table">
+          <table className="ledger responsive-records gap-records" data-testid="gap-table">
             <thead>
               <tr>
                 <th scope="col" className="num">
@@ -261,8 +261,10 @@ export default function Frameworks() {
                 const c = byId.get(g.controlId)!;
                 return (
                   <tr key={g.controlId}>
-                    <td className="num mono faint">{i + 1}</td>
-                    <td>
+                    <td className="num mono faint" data-label="Rank">
+                      {i + 1}
+                    </td>
+                    <td data-label="Control">
                       <Link className="row-link" to={`/controls/${c.id}`}>
                         {c.title}
                       </Link>
@@ -271,14 +273,20 @@ export default function Frameworks() {
                         {g.riskIds.length ? ` · risks ${g.riskIds.join(', ')}` : ''}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <StatusMark status={g.status} />
                     </td>
-                    <td>{g.action}</td>
-                    <td className={`num mono${g.exposure >= 10 ? ' accent' : ''}`}>{g.exposure}</td>
-                    <td className="num mono hide-sm">{g.breadth}</td>
-                    <td className="num">{EFFORT_LABEL[g.effort]}</td>
-                    <td className="num mono">
+                    <td data-label="Next action">{g.action}</td>
+                    <td data-label="Exposure" className={`num mono${g.exposure >= 10 ? ' accent' : ''}`}>
+                      {g.exposure}
+                    </td>
+                    <td className="num mono hide-sm" data-label="Requirements">
+                      {g.breadth}
+                    </td>
+                    <td className="num" data-label="Effort">
+                      {EFFORT_LABEL[g.effort]}
+                    </td>
+                    <td className="num mono" data-label="Priority">
                       <strong style={{ fontWeight: 500 }}>{g.priority.toFixed(1)}</strong>
                     </td>
                   </tr>

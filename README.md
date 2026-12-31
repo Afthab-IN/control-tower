@@ -4,7 +4,7 @@ A compliance command center that maps one control library to SOC 2, HIPAA, ISO 2
 
 **Live demo:** https://afthab-control-tower.vercel.app
 
-![Compliance overview with live readiness scores for four frameworks](docs/screenshots/overview.png)
+![SIGNAL control readiness forecast with live control trajectories and framework comparison](docs/screenshots/overview.png)
 
 Cedarline Health is a fictional outpatient group: 9 clinics and 162 staff, covered by HIPAA. It is preparing for a SOC 2 Type II audit and an ISO/IEC 27001:2022 gap assessment. Control Tower is the tool its compliance lead uses every day. All people, vendors and data in it are invented.
 
@@ -17,6 +17,8 @@ Small healthcare organisations usually run compliance from spreadsheets. One she
 3. **Audits are a scramble.** Requests arrive by email, answers go back by email, and there is no record of who changed what.
 
 ## What it does
+
+**SIGNAL** opens with the interactive control-health forecast. Drag the timeline to compare the assessment with the next 90 days, inspect individual trajectories, and investigate the attention queue. Inventory mode provides a touch-friendly alternative. The original operational overview remains available from the outlook.
 
 - **One control library, four frameworks.** 78 controls (for example `CL-AC-03 Quarterly user access reviews`) each mapped to HIPAA Security Rule specifications, SOC 2 Trust Services Criteria, ISO/IEC 27001:2022 Annex A and NIST CSF 2.0 categories. A crosswalk page shows every mapping and which controls carry the most weight.
 - **Evidence locker.** Each item has a type (screenshot, config export, policy, log sample, ticket), owner, collection date, refresh frequency and optional hard expiry. Files can be attached (PDF, PNG, JPEG, text, CSV, JSON; 2 MB per file, 25 MB total) and are stored in the browser.
@@ -31,8 +33,10 @@ Small healthcare organisations usually run compliance from spreadsheets. One she
 - **Time travel.** "View as of" jumps 30, 60 or 90 days ahead to show what lapses next quarter if nobody acts.
 - **Auditor-ready report.** A print layout (save as PDF) with an executive summary, readiness per framework, the full control matrix, exceptions, open requests and scoping decisions. The control matrix also exports as CSV, and the activity log as JSON.
 
-| HIPAA readiness drill-down | Risk register heat map |
-| :- | :- |
+## Screenshots
+
+| HIPAA readiness drill-down                                                                            | Risk register heat map                                                    |
+| :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
 | ![HIPAA Security Rule readiness by safeguard and specification](docs/screenshots/hipaa-readiness.png) | ![Risk register with 5 by 5 heat map](docs/screenshots/risk-register.png) |
 
 ![Activity log after the tamper demo, pinpointing the altered entry](docs/screenshots/activity-log.png)
@@ -63,18 +67,18 @@ flowchart LR
 
 ### The rules
 
-**Evidence freshness.** An item is *fresh* until 14 days before its refresh date, then *due soon*, then *stale* once the refresh date passes. It is *expired* at its hard expiry date, or 30 days after the refresh date when no expiry is set.
+**Evidence freshness.** An item is _fresh_ until 14 days before its refresh date, then _due soon_, then _stale_ once the refresh date passes. It is _expired_ at its hard expiry date, or 30 days after the refresh date when no expiry is set.
 
 **Control status.**
 
-| Status | When |
-| :- | :- |
-| Implemented | All linked evidence is valid, and the latest test is within the control's cadence and passed with no exceptions. |
-| Partial | Anything is lapsing: stale or expired evidence, an overdue or missing test, or a test with exceptions or a failure. |
-| Not implemented | No evidence, or every linked item has expired. |
-| Not applicable | Scoped out with a written justification and excluded from every score. |
+| Status          | When                                                                                                                |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------ |
+| Implemented     | All linked evidence is valid, and the latest test is within the control's cadence and passed with no exceptions.    |
+| Partial         | Anything is lapsing: stale or expired evidence, an overdue or missing test, or a test with exceptions or a failure. |
+| Not implemented | No evidence, or every linked item has expired.                                                                      |
+| Not applicable  | Scoped out with a written justification and excluded from every score.                                              |
 
-**Readiness.** A requirement scores the mean of its mapped, applicable controls (Implemented 1, Partial 0.5, Not implemented 0). A requirement with no mapped control scores 0 and is reported as a gap. Requirements scoped out (the HIPAA clearinghouse specification, ISO controls excluded in the Statement of Applicability) are left out. A HIPAA *addressable* specification can be met by a documented alternative measure, which 45 CFR 164.306(d)(3) allows; *required* specifications cannot. The framework score is the rounded mean.
+**Readiness.** A requirement scores the mean of its mapped, applicable controls (Implemented 1, Partial 0.5, Not implemented 0). A requirement with no mapped control scores 0 and is reported as a gap. Requirements scoped out (the HIPAA clearinghouse specification, ISO controls excluded in the Statement of Applicability) are left out. A HIPAA _addressable_ specification can be met by a documented alternative measure, which 45 CFR 164.306(d)(3) allows; _required_ specifications cannot. The framework score is the rounded mean.
 
 **Risk.** Score = likelihood x impact. Bands: 1 to 4 low, 5 to 9 moderate, 10 to 16 high, 20 to 25 critical; appetite is 9. The target residual assumes the linked controls work. The current residual slides back toward the inherent rating in proportion to how far those controls fall short, so a failed control test raises risk on the heat map.
 
@@ -100,25 +104,25 @@ e2e/        Playwright smoke tests and the README screenshot script
 
 Framework catalogs are in `src/domain/catalog.ts`:
 
-| Framework | Catalog | In this dataset |
-| :- | :- | :- |
-| HIPAA Security Rule (45 CFR 164.308, .310, .312, .316) | 46 implementation specifications and standards, each marked Required or Addressable | 44 of 45 in-scope specifications have a mapped control; 164.312(c)(2) is met by a documented alternative; 164.308(a)(4)(ii)(A) is out of scope (not a clearinghouse) |
-| SOC 2 Trust Services Criteria (2017, revised points of focus 2022) | CC1.1 to CC9.2, A1.1 to A1.3, C1.1 and C1.2 (38 criteria; Processing Integrity and Privacy not in scope) | All 38 mapped |
-| ISO/IEC 27001:2022 Annex A | All 93 controls, A.5.1 to A.8.34, using the 2022 numbering | 88 of 90 in-scope controls mapped; A.8.4, A.8.25 and A.8.28 excluded in the SoA (no in-house development); A.5.32 and A.7.12 left as visible gaps |
-| NIST CSF 2.0 | 22 categories across Govern, Identify, Protect, Detect, Respond, Recover | All 22 mapped |
+| Framework                                                          | Catalog                                                                                                  | In this dataset                                                                                                                                                      |
+| :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HIPAA Security Rule (45 CFR 164.308, .310, .312, .316)             | 46 implementation specifications and standards, each marked Required or Addressable                      | 44 of 45 in-scope specifications have a mapped control; 164.312(c)(2) is met by a documented alternative; 164.308(a)(4)(ii)(A) is out of scope (not a clearinghouse) |
+| SOC 2 Trust Services Criteria (2017, revised points of focus 2022) | CC1.1 to CC9.2, A1.1 to A1.3, C1.1 and C1.2 (38 criteria; Processing Integrity and Privacy not in scope) | All 38 mapped                                                                                                                                                        |
+| ISO/IEC 27001:2022 Annex A                                         | All 93 controls, A.5.1 to A.8.34, using the 2022 numbering                                               | 88 of 90 in-scope controls mapped; A.8.4, A.8.25 and A.8.28 excluded in the SoA (no in-house development); A.5.32 and A.7.12 left as visible gaps                    |
+| NIST CSF 2.0                                                       | 22 categories across Govern, Identify, Protect, Detect, Respond, Recover                                 | All 22 mapped                                                                                                                                                        |
 
 A sample of the crosswalk:
 
-| Control | HIPAA | SOC 2 | ISO 27001:2022 | CSF 2.0 |
-| :- | :- | :- | :- | :- |
-| CL-AC-03 Quarterly user access reviews | 164.308(a)(4)(ii)(C) (A) | CC6.2, CC6.3 | A.5.18 | PR.AA |
-| CL-AC-05 Multi-factor authentication | 164.312(d) (R) | CC6.1, CC6.6 | A.8.5, A.5.17 | PR.AA |
-| CL-CR-01 Encryption at rest | 164.312(a)(2)(iv) (A) | CC6.1, CC6.7 | A.8.24, A.8.1 | PR.DS |
-| CL-LM-02 Information system activity review | 164.308(a)(1)(ii)(D) (R), 164.312(b) (R) | CC7.2, CC7.3, CC4.1 | A.8.16 | DE.AE, DE.CM |
-| CL-IR-01 Incident response plan | 164.308(a)(6)(ii) (R) | CC7.3, CC7.4 | A.5.24, A.5.26 | RS.MA, RS.MI |
-| CL-BC-02 Restore testing | 164.308(a)(7)(ii)(D) (A) | A1.3 | A.8.13, A.5.30 | RC.RP |
-| CL-VM-01 Business associate agreements | 164.308(b)(3) (R) | CC9.2 | A.5.19, A.5.20 | GV.SC |
-| CL-HR-01 Background screening before access | 164.308(a)(3)(ii)(B) (A) | CC1.4 | A.6.1 | GV.RR |
+| Control                                     | HIPAA                                    | SOC 2               | ISO 27001:2022 | CSF 2.0      |
+| :------------------------------------------ | :--------------------------------------- | :------------------ | :------------- | :----------- |
+| CL-AC-03 Quarterly user access reviews      | 164.308(a)(4)(ii)(C) (A)                 | CC6.2, CC6.3        | A.5.18         | PR.AA        |
+| CL-AC-05 Multi-factor authentication        | 164.312(d) (R)                           | CC6.1, CC6.6        | A.8.5, A.5.17  | PR.AA        |
+| CL-CR-01 Encryption at rest                 | 164.312(a)(2)(iv) (A)                    | CC6.1, CC6.7        | A.8.24, A.8.1  | PR.DS        |
+| CL-LM-02 Information system activity review | 164.308(a)(1)(ii)(D) (R), 164.312(b) (R) | CC7.2, CC7.3, CC4.1 | A.8.16         | DE.AE, DE.CM |
+| CL-IR-01 Incident response plan             | 164.308(a)(6)(ii) (R)                    | CC7.3, CC7.4        | A.5.24, A.5.26 | RS.MA, RS.MI |
+| CL-BC-02 Restore testing                    | 164.308(a)(7)(ii)(D) (A)                 | A1.3                | A.8.13, A.5.30 | RC.RP        |
+| CL-VM-01 Business associate agreements      | 164.308(b)(3) (R)                        | CC9.2               | A.5.19, A.5.20 | GV.SC        |
+| CL-HR-01 Background screening before access | 164.308(a)(3)(ii)(B) (A)                 | CC1.4               | A.6.1          | GV.RR        |
 
 (R) Required, (A) Addressable. Mappings are a reasonable professional reading of each framework, of the kind a compliance lead would defend to an auditor. They are not an official crosswalk from AICPA, HHS, ISO or NIST.
 

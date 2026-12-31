@@ -184,7 +184,21 @@ export default function Controls() {
         </Empty>
       ) : (
         <div className="table-wrap">
-          <table className="ledger" data-testid="controls-table">
+          <label className="mobile-record-sort">
+            Sort by{' '}
+            <select
+              aria-label="Sort controls"
+              className="select"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+            >
+              <option value="id">Control</option>
+              <option value="owner">Owner</option>
+              <option value="status">Status</option>
+              <option value="next">Next test</option>
+            </select>
+          </label>
+          <table className="ledger responsive-records" data-testid="controls-table">
             <thead>
               <tr>
                 <th scope="col">{sortBtn('id', 'Control')}</th>
@@ -218,13 +232,13 @@ export default function Controls() {
                         <span className="mono">{c.id}</span> · {DOMAINS[c.domain]}
                       </div>
                     </td>
-                    <td className="hide-sm">
+                    <td className="hide-sm" data-label="Owner">
                       <Person id={c.ownerId} />
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <StatusMark status={ev.status} />
                     </td>
-                    <td className="hide-sm mono" style={{ fontSize: 12 }}>
+                    <td className="hide-sm mono" data-label="Evidence" style={{ fontSize: 12 }}>
                       {c.applicable ? (
                         total === 0 ? (
                           <span className="accent">none</span>
@@ -240,7 +254,7 @@ export default function Controls() {
                         <span className="faint">n/a</span>
                       )}
                     </td>
-                    <td className="hide-sm mono nowrap" style={{ fontSize: 12 }}>
+                    <td className="hide-sm mono nowrap" data-label="Next test" style={{ fontSize: 12 }}>
                       {ev.nextTestDue ? (
                         <span className={ev.testCurrent ? '' : 'accent'}>{formatShort(ev.nextTestDue)}</span>
                       ) : c.applicable ? (
@@ -249,7 +263,7 @@ export default function Controls() {
                         <span className="faint">n/a</span>
                       )}
                     </td>
-                    <td className="num mono hide-sm nowrap" style={{ fontSize: 12 }}>
+                    <td className="num mono hide-sm nowrap" data-label="Mappings" style={{ fontSize: 12 }}>
                       {c.mappings.hipaa.length} · {c.mappings.soc2.length} · {c.mappings.iso27001.length} ·{' '}
                       {c.mappings.csf.length}
                     </td>

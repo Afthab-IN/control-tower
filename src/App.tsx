@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Shell } from './app/Shell';
 import { AppProvider } from './app/store';
 import { Overview } from './pages/Overview';
+import { Signal } from './pages/Signal';
 
 const Controls = lazy(() => import('./pages/Controls'));
 const ControlDetail = lazy(() => import('./pages/ControlDetail'));
@@ -33,7 +34,8 @@ export default function App() {
       <AppProvider>
         <Routes>
           <Route element={<Shell />}>
-            <Route index element={<Overview />} />
+            <Route index element={<Signal />} />
+            <Route path="operational-overview" element={<Overview />} />
             <Route
               path="controls"
               element={
