@@ -5,7 +5,6 @@ const OUT = 'docs/screenshots';
 test('capture README screenshots', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('score-soc2')).toBeVisible();
-  await page.getByRole('button', { name: 'Hide this panel' }).click();
   await page.screenshot({ path: `${OUT}/overview.png` });
 
   await page.goto('/frameworks/hipaa');

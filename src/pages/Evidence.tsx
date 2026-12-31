@@ -154,7 +154,7 @@ export default function EvidencePage() {
         <Empty title="No evidence matches these filters." />
       ) : (
         <div className="table-wrap">
-          <table className="ledger" data-testid="evidence-table">
+          <table className="ledger responsive-records" data-testid="evidence-table">
             <thead>
               <tr>
                 <th scope="col">Evidence</th>
@@ -196,23 +196,25 @@ export default function EvidencePage() {
                       </div>
                       {e.notes ? <div className="sub">{e.notes}</div> : null}
                     </td>
-                    <td>
+                    <td data-label="Freshness">
                       <FreshTag f={f} />
                     </td>
-                    <td className="mono nowrap hide-sm">{e.collectedAt}</td>
-                    <td className="mono nowrap hide-sm">
+                    <td className="mono nowrap hide-sm" data-label="Collected">
+                      {e.collectedAt}
+                    </td>
+                    <td className="mono nowrap hide-sm" data-label="Refresh by">
                       {refreshDate(e)}
                       <div className="sub">
                         every {e.refreshDays}d · expires {expiryDate(e)}
                       </div>
                     </td>
-                    <td className="hide-sm">
+                    <td className="hide-sm" data-label="Owner">
                       <Person id={e.ownerId} />
                     </td>
-                    <td>
+                    <td data-label="Files">
                       <Attachments evidence={e} />
                     </td>
-                    <td className="num nowrap">
+                    <td className="num nowrap record-actions">
                       {canUpdate ? (
                         <button type="button" className="btn small" onClick={() => setRefreshing(e)}>
                           Refresh

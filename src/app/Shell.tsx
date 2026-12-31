@@ -7,6 +7,20 @@ import { ROLE_LABEL } from '../domain/permissions';
 import type { Role } from '../domain/types';
 import { Dialog } from '../ui/components';
 import { useApp } from './store';
+import { Icon } from '../ui/NexusIcon';
+import { CommandPalette } from '../ui/CommandPalette';
+const NAV_ICONS: Record<string, string> = {
+  '/': 'orbit',
+  '/controls': 'controls',
+  '/frameworks': 'readiness',
+  '/crosswalk': 'crosswalk',
+  '/evidence': 'evidence',
+  '/risks': 'risk',
+  '/calendar': 'calendar',
+  '/audit': 'audit',
+  '/log': 'activity',
+  '/report': 'report',
+};
 
 const NAV: Array<{
   group: string;
@@ -19,7 +33,7 @@ const NAV: Array<{
   {
     group: 'Program',
     items: [
-      { to: '/', label: 'Overview' },
+      { to: '/', label: 'Outlook' },
       { to: '/controls', label: 'Controls', count: 'controls' },
       { to: '/frameworks', label: 'Readiness', count: 'gaps' },
       { to: '/crosswalk', label: 'Crosswalk' },
@@ -52,25 +66,27 @@ const AS_OF = [
 
 export function Shell() {
   const app = useApp();
-  const {
-    data,
-    session,
-    setSession,
-    asOfOffset,
-    setAsOfOffset,
-    today,
-    evals,
-    gaps,
-    toasts,
-    dismissToast,
-    status,
-  } = app;
+  const { data, session, setSession, asOfOffset, setAsOfOffset, today, gaps, toasts, dismissToast, status } =
+    app;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
   const [confirmReset, setConfirmReset] = useState(false);
   const loc = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
+    setSettingsOpen(false);
     document.getElementById('main')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [loc.pathname]);
@@ -84,29 +100,55 @@ export function Shell() {
       : '',
     gaps: data ? `${gaps.length} gaps` : '',
   };
-  const alertKeys = new Set<string>();
-  if (data && data.requests.some((r) => r.status !== 'accepted' && r.dueAt < today))
-    alertKeys.add('requests');
-  if ([...evals.values()].some((e) => e.status === 'not_implemented')) alertKeys.add('gaps');
-
   const options = PEOPLE.flatMap((p) => p.roles.map((r) => ({ key: `${r}:${p.id}`, role: r, p })));
   const order: Role[] = ['admin', 'owner', 'auditor'];
 
   return (
-    <div className="shell">
-      <a className="skip-link" href="#main">
+    <div
+      className={`shell meridian-shell signal-shell${loc.pathname === '/' ? ' meridian-home signal-home' : ''}`}
+    >
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
         Skip to content
       </a>
       <header className="bar">
         <NavLink to="/" className="brand" aria-label="Control Tower home">
-          <span className="brand-mark" aria-hidden="true" />
-          <span className="brand-name">Control Tower</span>
-          <span className="brand-org">Cedarline Health</span>
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path
+                d="M3 23h7l7-15 5 9h7M3 28h11l5-10 4 5h6"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <circle cx="17" cy="8" r="2.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span className="brand-name">
+            signal<span className="brand-org">Control Tower</span>
+          </span>
         </NavLink>
         <div className="bar-mid">
+          <button
+            type="button"
+            className="nx-global-search"
+            aria-label="Search workspace"
+            onClick={() => setCommandOpen(true)}
+          >
+            <Icon name="search" width="16" height="16" />
+            <span>Search workspace</span>
+            <kbd>⌘ K</kbd>
+          </button>
           <div className="asof">
             <label className="asof-label label" htmlFor="asof">
-              View as of
+              As of
             </label>
             <select
               id="asof"
@@ -114,7 +156,12 @@ export function Shell() {
               value={asOfOffset}
               onChange={(e) => setAsOfOffset(Number(e.target.value))}
             >
-              {AS_OF.map((o) => (
+              {[
+                ...AS_OF,
+                ...(AS_OF.some((o) => o.v === asOfOffset)
+                  ? []
+                  : [{ v: asOfOffset, l: `+${asOfOffset} days` }]),
+              ].map((o) => (
                 <option key={o.v} value={o.v}>
                   {o.l}
                 </option>
@@ -128,7 +175,7 @@ export function Shell() {
           </div>
           <span className="sync" title="Changes made in other tabs of this browser appear here live">
             <span className={`sync-dot${bus.supported ? '' : ' off'}`} aria-hidden="true" />
-            {bus.supported ? 'Live sync on' : 'Live sync unavailable'}
+            {bus.supported ? 'Local sync' : 'Offline'}
           </span>
         </div>
         <div className="bar-right">
@@ -170,50 +217,60 @@ export function Shell() {
         </div>
       </header>
 
-      <aside id="rail" className={`rail${menuOpen ? ' open' : ''}`} aria-label="Sections">
-        <nav>
+      <nav id="rail" className={`meridian-nav${menuOpen ? ' is-open' : ''}`} aria-label="Workspace sections">
+        <div className="meridian-tabs">
           {NAV.map((g) => (
-            <div key={g.group}>
-              <div className="rail-group">{g.group}</div>
-              <ul>
-                {g.items.map((i) => (
-                  <li key={i.to}>
-                    <NavLink to={i.to} end={i.to === '/'}>
-                      <span>{i.label}</span>
-                      {i.count ? (
-                        <span className={`rail-count${alertKeys.has(i.count) ? ' alert' : ''}`}>
-                          {counts[i.count]}
-                        </span>
-                      ) : null}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
+            <div className="signal-nav-group" key={g.group}>
+              <div className="signal-nav-label">{g.group}</div>
+              {g.items.map((i) => (
+                <NavLink key={i.to} to={i.to} end={i.to === '/'}>
+                  <Icon name={NAV_ICONS[i.to] ?? 'orbit'} width="16" height="16" />
+                  <span>{i.label}</span>
+                  {i.to === '/frameworks' && counts.gaps ? (
+                    <span className="nav-gap">{gaps.length}</span>
+                  ) : null}
+                  {i.to === '/audit' && counts.requests ? (
+                    <span className="nav-gap">
+                      {data?.requests.filter((r) => r.status === 'open' || r.status === 'returned').length}
+                    </span>
+                  ) : null}
+                </NavLink>
+              ))}
             </div>
           ))}
-        </nav>
-        <div className="rail-foot">
-          <div>
-            <div className="label">Signed in as</div>
-            <div>{person(session.personId).name}</div>
-            <div className="faint">{ROLE_LABEL[session.role]}</div>
-          </div>
-          <a href="/audit?as=auditor" target="_blank" rel="noopener">
-            Open auditor view in a new tab
-          </a>
-          <NavLink to="/about">How this works</NavLink>
-          {session.role === 'admin' ? (
-            <button
-              type="button"
-              className="linkish"
-              style={{ justifySelf: 'start' }}
-              onClick={() => setConfirmReset(true)}
-            >
-              Reset demo data
-            </button>
-          ) : null}
         </div>
-      </aside>
+        <div className="meridian-config">
+          <button
+            aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen((v) => !v)}
+            aria-label="Workspace settings"
+            className="settings-button"
+          >
+            <Icon name="user" width="16" height="16" />
+            <span>Settings</span>
+          </button>
+          {settingsOpen && (
+            <div className="settings-pop">
+              <strong>{person(session.personId).name}</strong>
+              <small>{ROLE_LABEL[session.role]} · Demo workspace</small>
+              <a href={'/audit?as=auditor'} target="_blank" rel="noopener">
+                Open auditor view <Icon name="external" width="13" height="13" />
+              </a>
+              <NavLink to="/about">How this works</NavLink>
+              {session.role === 'admin' && (
+                <button
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    setConfirmReset(true);
+                  }}
+                >
+                  Reset demo data
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </nav>
 
       <main id="main" className="main" tabIndex={-1}>
         {status === 'loading' ? (
@@ -231,10 +288,13 @@ export function Shell() {
             </span>
           </div>
         ) : (
-          <Outlet />
+          <div className="meridian-route" key={loc.pathname}>
+            <Outlet />
+          </div>
         )}
       </main>
 
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
       <Dialog
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
