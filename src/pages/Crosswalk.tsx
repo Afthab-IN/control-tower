@@ -108,7 +108,7 @@ export default function Crosswalk() {
         </Empty>
       ) : (
         <div className="table-wrap">
-          <table className="ledger xw" data-testid="xw-table">
+          <table className="ledger xw responsive-records crosswalk-records" data-testid="xw-table">
             <thead>
               <tr>
                 <th scope="col">Control</th>
@@ -135,7 +135,7 @@ export default function Crosswalk() {
                     </div>
                   </td>
                   {FRAMEWORK_IDS.map((fw) => (
-                    <td key={fw} className="cites-cell">
+                    <td key={fw} className="cites-cell" data-label={FRAMEWORK_META[fw].short}>
                       <div className="cites">
                         {c.mappings[fw].map((m) => (
                           <Cite
@@ -149,7 +149,7 @@ export default function Crosswalk() {
                       </div>
                     </td>
                   ))}
-                  <td className="num nowrap">
+                  <td className="num nowrap" data-label="Reach">
                     <span
                       className="lever"
                       style={{ width: `${(leverage(c) / maxReach) * 48}px`, marginRight: 8 }}

@@ -206,6 +206,10 @@ test('375px touch navigation and core workspaces fit the viewport', async ({ bro
   });
   const page = await ctx.newPage();
   await ready(page);
+  await expect(page.getByLabel('As of')).toBeVisible();
+  await page.getByLabel('As of').selectOption('30');
+  await expect(page.getByLabel('As of')).toHaveValue('30');
+  await page.getByLabel('As of').selectOption('0');
   await page.getByRole('button', { name: 'Menu' }).tap();
   const link = page.getByRole('link', { name: 'Risk register' });
   expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -215,6 +219,8 @@ test('375px touch navigation and core workspaces fit the viewport', async ({ bro
     '/',
     '/controls',
     '/frameworks',
+    '/frameworks/hipaa',
+    '/frameworks/iso27001',
     '/crosswalk',
     '/evidence',
     '/risks',
@@ -225,7 +231,10 @@ test('375px touch navigation and core workspaces fit the viewport', async ({ bro
     '/about',
   ]) {
     await ready(page, path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= 375 && innerWidth === 375),
+      path,
+    ).toBe(true);
   }
   await ctx.close();
 });

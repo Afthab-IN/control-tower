@@ -2552,3 +2552,87 @@ body {
     background: white;
   }
 }
+
+/* Reflow all framework mappings rather than scaling the mobile viewport. */
+@media screen and (max-width: 760px) {
+  .signal-shell .bar .asof {
+    display: flex;
+    position: relative;
+    min-width: 0;
+    flex: 1;
+  }
+  .signal-shell .bar .asof .select {
+    font-size: 12px;
+    color: #243e4e;
+  }
+  .signal-shell .bar .asof-flag {
+    display: none;
+  }
+  .signal-shell .settings-button span {
+    display: inline;
+  }
+  .signal-shell main .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    white-space: normal;
+    overflow: visible;
+  }
+  .signal-shell main .tabs a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 9px 5px;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .signal-shell .table-wrap {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .signal-shell table.requirement-records tr > th {
+    grid-column: 1/-1;
+    min-width: 0;
+    white-space: normal;
+    border-bottom: 0;
+  }
+  .signal-shell table.requirement-records td[data-label='Requirement'],
+  .signal-shell table.requirement-records td[data-label='Satisfied by'],
+  .signal-shell table.gap-records td[data-label='Control'],
+  .signal-shell table.gap-records td[data-label='Next action'],
+  .signal-shell table.crosswalk-records td.cites-cell {
+    grid-column: 1/-1;
+  }
+  .signal-shell .responsive-records .nowrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .signal-shell table.responsive-records td .hide-sm,
+  .signal-shell table.responsive-records td.hide-sm {
+    display: block;
+  }
+  .signal-shell table.requirement-records td[data-label='Satisfied by'] a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    min-height: 44px;
+  }
+  .signal-shell table.requirement-records .cite,
+  .signal-shell table.crosswalk-records .cite {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .signal-shell table.crosswalk-records td:first-child {
+    min-width: 0 !important;
+  }
+  .signal-shell main .section-head {
+    flex-wrap: wrap;
+  }
+  .signal-shell main .section-head .segmented {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
